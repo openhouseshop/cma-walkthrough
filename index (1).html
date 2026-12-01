@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2E45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CMA Walkthrough">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>CMA Studio Walkthrough</title>
+<style>
+:root{--navy:#1F2E45;--gold:#B08A4F;--goldtext:#7A5C2B;--cream:#F6F1E8;--line:#E4DDD0;--soft:#5C6577;--field:#C9C2B4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--navy);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+.serif{font-family:Georgia,"Times New Roman",serif}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 18px 16px}
+header .row{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px}
+header h1{margin:6px 0 0;font:400 26px/1.15 Georgia,serif}
+header p{margin:6px 0 0;color:#D9DEE8;font-size:14px}
+.bar{height:6px;background:#3A4A66;border-radius:3px;margin-top:12px;overflow:hidden}.bar i{display:block;height:6px;background:var(--gold)}
+.icon-btn{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:inherit;cursor:pointer;padding:0}
+.step{font-size:13px;color:#D9DEE8}
+main{padding:18px 18px calc(env(safe-area-inset-bottom) + 28px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h2{margin:0;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--goldtext);text-transform:uppercase}
+section{display:flex;flex-direction:column;gap:10px}
+label.lbl{font-size:14px;font-weight:600}
+input[type=text],input[type=number],input[type=email],input:not([type]),textarea{width:100%;min-height:48px;border:1px solid var(--field);border-radius:10px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:var(--navy)}
+textarea{padding:12px 14px;min-height:120px;resize:vertical;line-height:1.5}
+.btn{min-height:52px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:600 16px inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;padding:0 16px;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--navy);font-weight:700}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.btn:disabled{opacity:.55}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row2{display:flex;gap:10px}.row2>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.hint{font-size:13px;color:var(--soft);margin:0}
+.status{font-size:14px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.facts div{padding:12px 14px;border-bottom:1px solid #EEE8DD}
+.facts div:nth-child(odd){border-right:1px solid #EEE8DD}
+.facts small{display:block;font-size:12px;color:var(--soft)}
+.facts b{display:block;font:400 21px Georgia,serif;margin-top:2px}
+.facts div input{min-height:38px;margin-top:4px;font-size:16px}
+.pick{display:flex;flex-direction:column;gap:6px}
+.pick button{min-height:48px;text-align:left;border:1px solid var(--field);background:#fff;border-radius:10px;padding:8px 14px;font:15px inherit;font-family:inherit;color:var(--navy);cursor:pointer}
+.counter{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 16px;border-bottom:1px solid #EEE8DD}
+.counter:last-child{border-bottom:0}
+.counter span{font-size:16px;font-weight:500}
+.counter .ctl{display:flex;align-items:center;gap:6px}
+.counter output{width:36px;text-align:center;font:400 24px Georgia,serif}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--field);background:#fff;font:600 22px inherit;color:var(--navy);cursor:pointer;line-height:1}
+.round.plus{background:var(--navy);color:#fff;border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--field);background:#fff;color:var(--navy);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.add{border:1px solid var(--gold);background:#FBF5EA}
+.chip.dash{border:1px dashed #8A8F99;background:transparent;font-weight:600}
+.room{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 6px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.room .top{display:flex;align-items:center;justify-content:space-between}
+.room .top b{font:400 20px Georgia,serif}
+.room .chips{padding-right:10px;gap:6px}.room .chip{min-height:40px;font-size:13px;padding:0 12px}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:8px;background:transparent;color:var(--navy);font:500 14px inherit;font-family:inherit;cursor:pointer;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cond{min-height:56px;border-radius:12px;border:1px solid var(--field);background:#fff;color:var(--navy);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.cond[aria-pressed=true]{border:2px solid var(--gold);background:#F3E8D3}
+.upd{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-bottom:1px solid #EEE8DD}
+.upd span{flex:1}.upd em{font-style:normal;font-weight:600;color:var(--goldtext);font-size:14px}
+.add-row{display:flex;gap:8px;padding:10px}
+.add-row input{min-height:44px}
+.photo{position:relative;border-radius:14px;overflow:hidden;background:#EEE8DD}
+.photo img{display:block;width:100%;height:210px;object-fit:cover}
+.photo .tag{position:absolute;left:10px;top:10px;background:var(--navy);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px}
+.photo .empty{height:170px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;height:96px;border-radius:12px;border:1px dashed #8A8F99;background:#fff;color:var(--navy);font:600 13px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;overflow:hidden}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.ph{border:0;padding:0}
+.tile .x{position:absolute;right:4px;top:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(31,46,69,.85);color:#fff;font-size:16px;cursor:pointer}
+.notes-wrap{position:relative}.notes-wrap textarea{padding-right:56px}
+.mic{position:absolute;right:8px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:#F3E8D3;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mic.on{background:#C0392B}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 8px 12px 14px;border-bottom:1px solid #EEE8DD;width:100%;background:#fff;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.list-item:last-child{border-bottom:0}
+.list-item small{display:block;color:var(--soft);font-size:13px}
+.howto{background:var(--navy);color:#E8ECF3;border-radius:14px;padding:16px}
+.howto ol{margin:6px 0 0;padding-left:20px;line-height:1.55;font-size:14px}
+.howto b{color:#fff}
+.ok{background:#E3F1E8;color:#1F4D33;border-radius:12px;padding:14px 16px;font-size:14px}
+.warn{background:#FBEFD9;color:#5C4419;border-radius:12px;padding:12px 14px;font-size:14px}
+.sum{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#33405A;padding:14px 16px}
+.sum div{display:flex;justify-content:space-between;gap:10px}.sum b{text-align:right}
+.sr{position:absolute;left:-9999px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
+.del{color:#9B2C2C;background:transparent;border:0;font:600 14px inherit;font-family:inherit;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="camIn" accept="image/*" capture="environment" class="sr" aria-hidden="true" tabindex="-1">
+<input type="file" id="libIn" accept="image/*" class="sr" aria-hidden="true" tabindex="-1">
+<script>
+'use strict';
+const GIS_API='https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer/0/query';
+const RATE_FEED='https://openhouseshop.github.io/ma-property-tax-rates/ma-tax-rates.json';
+const VERSION='1.2';
+const ROOM_ATTRS={
+ 'Kitchen':['Quartz counters','Granite counters','Island','Stainless appliances','Gas cooking','Pantry','Updated','Hardwood floors'],
+ 'Primary bath':['Updated','Quartz','Stone','Corian','Tile shower','Soaking tub','Double vanity','Heated floors','Tile floor'],
+ 'Main bath':['Updated','Quartz','Stone','Corian','Tile shower','Tub/shower','Double vanity','Heated floors','Tile floor'],
+ 'Half bath':['Updated','Quartz','Stone','Corian','Pedestal sink','Tile floor','Hardwood floors','Vinyl plank floor'],
+ 'Living room':['Hardwood floors','Fireplace','Built-ins','Recessed lights','Vaulted ceiling'],
+ 'Dining room':['Hardwood floors','Crown molding','Wainscoting','Built-ins'],
+ 'Bedroom':['Hardwood floors','Carpet','Walk-in closet','Ceiling fan'],
+ 'Primary bedroom':['Hardwood floors','Carpet','Walk-in closet','En-suite bath','Vaulted ceiling'],
+ 'Family room':['Hardwood floors','Fireplace','Built-ins','Recessed lights','Vaulted ceiling'],
+ 'Great room':['Hardwood floors','Fireplace','Cathedral ceiling','Open to kitchen','Recessed lights'],
+ 'Office':['Hardwood floors','Built-ins','French doors'],
+ 'Laundry':['First floor','Second floor','Sink','Cabinets'],
+ 'Mudroom':['Built-ins/cubbies','Bench','Tile floor','Closet'],
+ 'Foyer':['Hardwood floors','Tile floor','Closet','High ceiling'],
+ 'Hallway':['Hardwood floors','Carpet','Linen closet'],
+ 'Sunroom':['Four-season','Three-season','Heated','Skylights','Tile floor','Hardwood floors'],
+ 'Bonus room':['Over garage','Carpet','Hardwood floors','Closet','Skylights','Heated/cooled']};
+const HOUSE_FEATURES=['Finished basement','New roof','Replacement windows','Whole-house generator','Generator hookup','Shed','Fenced yard','Deck or patio','Irrigation','Solar panels','Pool'];
+const SYSTEMS=[['heat','Heat',['Gas','Oil','Electric','Propane','Ducted heat pump','Ductless heat pump (mini-split)','Geothermal','Wood/pellet stove'],true],['cooling','Cooling',['Central air','Ducted heat pump','Ductless heat pump (mini-split)','Geothermal','Window units','None'],true],['sewer','Sewer',['Town sewer','Septic'],false],['water','Water',['Town water','Well','Irrigation well'],true]];
+const sysList=v=>String(v||'').split(', ').filter(Boolean);
+const CONDITIONS=['Needs work','Average','Updated','Like new'];
+const COUNTS=[['beds','Bedrooms'],['fullBaths','Full baths'],['halfBaths','Half baths'],['garage','Garage spaces'],['fireplaces','Fireplaces']];
+const STYLE_CODES={CL:'Colonial',COL:'Colonial',RN:'Ranch',RAN:'Ranch',CP:'Cape Cod',CAPE:'Cape Cod',GARRISON:'Garrison',GAR:'Garrison',SPLIT:'Split Level',SL:'Split Level',RR:'Raised Ranch',RAISED:'Raised Ranch',CONTEMP:'Contemporary',CN:'Contemporary',VIC:'Victorian',TUDOR:'Tudor',BUNG:'Bungalow',FARM:'Farmhouse',CONDO:'Condo',TH:'Townhouse',SALT:'Saltbox',GAMBREL:'Gambrel',CONV:'Conventional',MOD:'Modern',OS:'Old Style'};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n)>0?'$'+Math.round(Number(n)).toLocaleString('en-US'):'—';
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let view={screen:'home',id:null},W=null,lookupMatches=[],lookupMsg='',rec=null,subMsg='',subRet='home';
+// ---------- subscription ----------
+// Uses the same check as CMA Studio (Cloudflare Worker ?check=). While the Worker's ENFORCE
+// setting is off (beta), everyone is allowed and no email is needed.
+const SUB_CHECK='https://cma-photos.sbollinger4.workers.dev/?check=',DAY=864e5;
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const subEmail=()=>lsGet('cma-walk-sub-email');
+async function subCheck(){let email=subEmail();
+ try{let d=await getJSON(SUB_CHECK+encodeURIComponent(email||'check@example.com'),12000,1);
+  if(d.active===true||d.enforced!==true){lsSet('cma-walk-sub-ok',String(Date.now()));return{ok:true,msg:d.active===true?'✓ Subscription active':'Not required during the beta.'}}
+  lsSet('cma-walk-sub-ok','');return{ok:false,msg:email?'That email doesn\'t have an active CMA Studio subscription. Check the spelling, or use the email you subscribed with.':'The Walkthrough app is included with your CMA Studio subscription. Enter the email you subscribed with.'}}
+ catch(e){let last=+lsGet('cma-walk-sub-ok')||0;if(last&&Date.now()-last<30*DAY)return{ok:true,msg:''};return{ok:false,msg:'Couldn\'t check your subscription right now. Try again when you have a signal.'}}}
+// Check quietly in the background when the Lookup or Send screen opens, so the
+// Share button doesn't have to wait for the network (iPhone sharing must follow the tap quickly).
+let subBusy=false;function subRefresh(){let last=+lsGet('cma-walk-sub-ok')||0;if(subBusy||(last&&Date.now()-last<DAY))return;subBusy=true;subCheck().finally(()=>subBusy=false)}
+// Before a lookup or sending: quick pass if checked within the last day, otherwise check now.
+async function subGate(){let last=+lsGet('cma-walk-sub-ok')||0;if(last&&Date.now()-last<DAY)return true;
+ let r=await subCheck();if(r.ok)return true;subMsg=r.msg;subRet=view.screen;collect();go('account');return false}
+
+// ---------- storage ----------
+const LS='cmaWalk.list.v1';
+function loadAll(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return []}}
+function saveAll(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){toast('Phone storage is full. Delete an old walkthrough.')}}
+function saveW(){if(!W)return;W.updated=new Date().toISOString();let a=loadAll().filter(x=>x.id!==W.id);a.unshift(W);saveAll(a)}
+function blank(){return{id:uid(),app:'cma-studio-walkthrough',version:1,created:new Date().toISOString(),updated:'',sent:'',
+ address:{street:'',unit:'',town:'',state:'MA'},gis:null,
+ counts:{beds:0,fullBaths:0,halfBaths:0,garage:0,fireplaces:0},rooms:[],features:[],customFeatures:[],
+ systems:{heat:'',cooling:'',sewer:'',water:''},condition:'',updates:[],notes:'',hasCover:false,roomPhotos:[]}}
+// photos live in IndexedDB (cover goes into the CMA; room photos stay private on this phone)
+let dbp=null;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{let r=indexedDB.open('cmaWalkPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function putPhoto(k,v){let d=await db();return new Promise((res,rej)=>{let t=d.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function getPhoto(k){let d=await db();return new Promise(res=>{let r=d.transaction('p').objectStore('p').get(k);r.onsuccess=()=>res(r.result||'');r.onerror=()=>res('')})}
+async function delPhoto(k){let d=await db();return new Promise(res=>{let t=d.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=res;t.onerror=res})}
+function shrink(file,max=1600,q=.85){return new Promise((res,rej)=>{let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{let s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);rej(Error('Could not read that photo'))};img.src=url})}
+
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());let t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
+function go(screen,id){view={screen,id:id??view.id};if(view.id&&(!W||W.id!==view.id))W=loadAll().find(x=>x.id===view.id)||null;history.replaceState(null,'','#'+screen);render();window.scrollTo(0,0)}
+const back=s=>`<button class="icon-btn" data-go="${s}" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+const arrow=c=>`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+function head(step,title,pct,backTo){return `<header><div class="row">${backTo?back(backTo):'<span></span>'}<span class="step">${step}</span></div><h1>${esc(title)}</h1>${pct!=null?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</header>`}
+function addrLine(w){let a=w.address;return [a.street+(a.unit?', Unit '+a.unit:''),a.town].filter(Boolean).join(', ')||'New walkthrough'}
+
+// ---------- screens ----------
+function Account(){let e=subEmail();return head('','Your subscription',null,W?subRet:'home')+`<main><section>
+<p class="hint" style="margin:0">The Walkthrough app (town records lookup and sending to CMA Studio) is included with your CMA Studio subscription.</p>
+<label class="lbl" for="subEmail">Subscription email</label><input id="subEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(e)}">
+<button class="btn" data-act="subcheck">Check my subscription</button>
+${subMsg?`<p class="hint" role="status" style="margin:0;color:${subMsg.startsWith('✓')||subMsg.startsWith('Not required')?'#18733b':'#b42318'}">${esc(subMsg)}</p>`:''}
+<p class="hint" style="margin:0">Only your email is checked. Your walkthroughs stay on this phone.</p></section></main>`}
+
+function render(){let s=view.screen;if(s!=='home'&&s!=='account'&&!W)s='home';const f={home:Home,lookup:Lookup,walk:Walk,extras:Extras,send:Send,account:Account}[s]||Home;$('#app').innerHTML=f();bind();if(s==='extras'||s==='send')loadPhotos();if(s==='send'||s==='lookup')subRefresh()}
+function Home(){let a=loadAll();return `<header><div class="row"><img src="logo.png" alt="The Open House Shop" style="height:46px"><span class="step" style="color:#E3CB98;font-weight:600;letter-spacing:1.5px">WALKTHROUGH</span></div><h1>Listing visits</h1><p>Capture the property on your phone, then open it in CMA Studio.</p></header>
+<main><button class="btn gold" data-act="new">Start a new walkthrough ${arrow('#1F2E45')}</button>
+${a.length?`<section><h2>Your walkthroughs</h2><div class="card">${a.map(w=>`<button class="list-item" data-open="${w.id}"><span><b>${esc(addrLine(w))}</b><small>${w.sent?'Sent '+new Date(w.sent).toLocaleDateString():'Draft'} · ${new Date(w.updated||w.created).toLocaleDateString()}</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A5C2B" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</div></section>`:`<p class="hint">Your walkthroughs are saved on this phone only. Nothing is uploaded.</p>`}
+<p class="hint">Add this app to your home screen: on iPhone tap Share → Add to Home Screen; on Android tap ⋮ → Install app.</p>
+<button class="list-item" data-go="account" style="background:none;border:0;padding:4px 0"><span><small>Subscription email</small><b style="font-size:14px">${esc(subEmail()||'Not set')}</b></span><span class="hint" style="font-size:13px">Change</span></button>
+<p class="hint" style="font-size:12px">CMA Studio Walkthrough ${VERSION} · The Open House Shop</p></main>`}
+function Lookup(){let w=W,a=w.address,g=w.gis;return head('Step 1 of 4','Before the visit',25,'home')+`<main>
+<section><label class="lbl" for="street">Property address</label><input id="street" autocomplete="off" placeholder="e.g. 22 Main Street" value="${esc(a.street)}" data-addr="street">
+<div class="row2"><div><label class="lbl" for="town">Town</label><input id="town" autocomplete="off" placeholder="Town" value="${esc(a.town)}" data-addr="town"></div><div style="flex:0 0 96px"><label class="lbl" for="unit">Unit</label><input id="unit" autocomplete="off" value="${esc(a.unit)}" data-addr="unit"></div></div>
+<button class="btn" data-act="lookup"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E3CB98" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg> ${g?'Look up again':'Look up town records'}</button>
+${lookupMsg?`<div class="status" role="status">${esc(lookupMsg)}</div>`:''}
+${lookupMatches.length?`<div class="pick">${lookupMatches.map((m,i)=>`<button data-pick="${i}"><b>${esc(m.SITE_ADDR||((m.ADDR_NUM||'')+' '+(m.FULL_STR||'')))}</b><br><span class="hint">${esc(m.CITY||'')} · ${money(m.TOTAL_VAL)} · FY${esc(m.FY||'?')}</span></button>`).join('')}</div>`:''}
+</section>
+${g?`<div class="card"><div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EEE8DD"><span><small style="font-size:12px;font-weight:700;letter-spacing:1px;color:#7A5C2B">TOWN RECORDS · MASSGIS</small><br><span class="hint">${esc(g.siteAddr||addrLine(w))}</span></span></div>
+<div class="facts"><div><small>Assessed value</small><b>${money(g.value)}</b><small>FY${esc(g.fy||'?')}</small></div><div><small>Est. annual taxes</small><b>${g.tax?money(g.tax):'—'}</b><small>${g.rate?'$'+g.rate+'/1,000 (FY'+esc(g.rateFY)+')':'rate not found'}</small></div>
+<div><small>Living area (sq ft)</small><input inputmode="numeric" value="${esc(g.sqft)}" data-gis="sqft" aria-label="Living area"></div><div><small>Year built</small><input inputmode="numeric" value="${esc(g.year)}" data-gis="year" aria-label="Year built"></div>
+<div style="border-bottom:0"><small>Lot size (acres)</small><input inputmode="decimal" value="${esc(g.lot)}" data-gis="lot" aria-label="Lot size in acres"></div><div style="border-bottom:0"><small>Style</small><input value="${esc(g.style)}" data-gis="style" aria-label="Style"></div></div>
+<p class="hint" style="padding:12px 16px;background:#FBF8F2">From the town's assessor records. Fix anything that looks off. The tax figure is an estimate (assessed value × residential rate), not the actual bill.</p></div>`:(lookupMsg?'':`<p class="hint">You can skip the lookup and fill things in by hand.</p>`)}
+<button class="btn gold" data-go="walk">Start walkthrough ${arrow('#1F2E45')}</button></main>`}
+function Walk(){let w=W;return head('Step 2 of 4 · saved',addrLine(w),50,'lookup')+`<main>
+<section><h2>Rooms &amp; counts</h2><div class="card">${COUNTS.map(([k,l])=>`<div class="counter"><span>${l}</span><div class="ctl"><button class="round" data-cnt="${k}" data-d="-1" aria-label="Fewer ${l.toLowerCase()}">−</button><output>${w.counts[k]}</output><button class="round plus" data-cnt="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></div></div>`).join('')}</div></section>
+<section><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Room by room</h2><span class="hint">${w.rooms.length} rooms</span></div>
+<span class="lbl">Add a room</span><div class="chips">${Object.keys(ROOM_ATTRS).map(t=>`<button class="chip add" data-room="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+${roomNames(w).map((n,i)=>{let r=w.rooms[i];return `<div class="room"><div class="top"><b>${esc(n)}</b><button class="icon-btn" data-rmroom="${i}" aria-label="Remove ${esc(n)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C6577" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="chips">${[...(ROOM_ATTRS[r.type]||[]),...r.attrs.filter(at=>!(ROOM_ATTRS[r.type]||[]).includes(at))].map(at=>`<button class="chip" aria-pressed="${r.attrs.includes(at)}" data-attr="${i}" data-v="${esc(at)}">${r.attrs.includes(at)?'✓ ':''}${esc(at)}</button>`).join('')}<button class="chip add" data-addattr="${i}">+ Add your own</button></div></div>`}).join('')}
+</section>
+<section><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Whole house &amp; exterior</h2><span class="hint">${w.features.length+w.customFeatures.length} selected</span></div>
+<div class="chips">${HOUSE_FEATURES.map(f=>`<button class="chip" aria-pressed="${w.features.includes(f)}" data-feat="${esc(f)}">${w.features.includes(f)?'✓ ':''}${esc(f)}</button>`).join('')}${w.customFeatures.map((f,i)=>`<button class="chip" aria-pressed="true" data-rmcustom="${i}" aria-label="Remove ${esc(f)}">✓ ${esc(f)} ✕</button>`).join('')}<button class="chip dash" data-act="addcustom">+ Add your own</button></div></section>
+<section><h2>Systems</h2>${SYSTEMS.map(([k,l,opts,multi])=>{let cur=sysList(w.systems[k]),extra=cur.filter(v=>!opts.includes(v));return `<div style="display:flex;flex-direction:column;gap:6px"><span class="lbl">${l}${multi?' <span style="font-weight:400;color:#5C6577">(tap all that apply)</span>':''}</span><div class="chips">${[...opts,...extra].map(o=>`<button class="chip" aria-pressed="${cur.includes(o)}" data-sys="${k}" data-v="${esc(o)}">${cur.includes(o)?'✓ ':''}${esc(o)}</button>`).join('')}${multi?`<button class="chip add" data-addsys="${k}">+ Add your own</button>`:''}</div></div>`}).join('')}</section>
+<section><h2>Overall condition</h2><div class="grid2">${CONDITIONS.map(c=>`<button class="cond" aria-pressed="${w.condition===c}" data-cond="${esc(c)}">${c}</button>`).join('')}</div></section>
+<button class="btn" data-go="extras">Next: updates &amp; photos ${arrow('#E3CB98')}</button></main>`}
+function Extras(){let w=W;return head('Step 3 of 4 · saved','Updates & photos',75,'walk')+`<main>
+<section><h2>Updates &amp; highlights</h2><div class="card">${w.updates.map((u,i)=>`<div class="upd"><span>${esc(u.text)}</span><em>${esc(u.year)}</em><button class="icon-btn" data-rmupd="${i}" aria-label="Remove ${esc(u.text)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C6577" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}
+<div class="add-row"><label class="sr" for="nu">New update</label><input id="nu" placeholder="e.g. New furnace" style="flex:1;min-width:0"><label class="sr" for="ny">Year</label><input id="ny" inputmode="numeric" placeholder="Year" style="width:76px;flex:none;padding:0 10px"><button class="btn" style="width:auto;min-height:44px" data-act="addupd">Add</button></div></div></section>
+<section><h2>Private notes</h2><div class="notes-wrap"><label class="sr" for="notes">Notes</label><textarea id="notes" placeholder="Seller's timing, things to remember…">${esc(w.notes)}</textarea><button class="mic" data-act="mic" aria-label="Dictate notes"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2E45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint">Notes stay on this phone and in the walkthrough file; they don't print in the CMA.</p></section>
+<section><h2>Cover photo (goes in the CMA)</h2><div class="photo" id="coverBox">${w.hasCover?'<img id="coverImg" alt="Cover photo">':'<div class="empty">No cover photo yet</div>'}<span class="tag">Cover photo</span></div>
+<div class="row2"><div><button class="btn ghost" data-act="cover-cam">Take photo</button></div><div><button class="btn ghost" data-act="cover-lib">From library</button></div></div></section>
+<section><h2>Room photos (private)</h2><p class="hint">Room photos stay in your private notes on this phone. They aren't sent to CMA Studio.</p>
+<div class="tiles">${w.roomPhotos.map((k,i)=>`<div class="tile ph"><img data-rp="${esc(k)}" alt="Room photo ${i+1}"><button class="x" data-rmphoto="${i}" aria-label="Delete room photo ${i+1}">✕</button></div>`).join('')}<button class="tile" data-act="room-cam"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2E45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</button><button class="tile" data-act="room-lib"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2E45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>From library</button></div></section>
+<button class="btn" data-go="send">Review &amp; send ${arrow('#E3CB98')}</button></main>`}
+function Send(){let w=W,g=w.gis||{},c=w.counts,baths=c.fullBaths+c.halfBaths*0.5;return head('Step 4 of 4','Ready for your CMA',100,'extras')+`<main>
+<div class="card"><div class="photo" style="border-radius:0">${w.hasCover?'<img id="coverImg" alt="Cover photo">':'<div class="empty">No cover photo</div>'}</div>
+<div style="padding:14px 16px 0"><div class="serif" style="font-size:22px">${esc(w.address.street||'No address')}${w.address.unit?', Unit '+esc(w.address.unit):''}</div><div class="hint">${esc(w.address.town)}${g.style?' · '+esc(g.style):''}${g.year?' · built '+esc(g.year):''}</div></div>
+<div class="sum"><div><span>Bedrooms · baths</span><b>${c.beds} · ${baths}</b></div><div><span>Living area</span><b>${g.sqft?Number(g.sqft).toLocaleString()+' sq ft':'—'}</b></div>
+<div><span>Assessed value</span><b>${g.value?money(g.value)+' (FY'+esc(g.fy)+')':'—'}</b></div><div><span>Rooms</span><b>${w.rooms.length}</b></div><div><span>Whole-house features</span><b>${w.features.length+w.customFeatures.length}</b></div>
+<div><span>Updates</span><b>${w.updates.length}</b></div><div><span>Systems</span><b>${esc(Object.values(w.systems).filter(Boolean).join(' · ')||'—')}</b></div><div><span>Condition</span><b>${esc(w.condition||'—')}</b></div></div></div>
+${!w.address.street||!w.address.town?'<div class="warn">Add the street address and town (step 1) so CMA Studio knows which property this is.</div>':''}
+<button class="btn gold" data-act="share"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2E45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg> Share walkthrough file</button>
+<p class="hint" style="text-align:center">AirDrop, email, text or Google Drive: send it to the computer where you use CMA Studio.</p>
+<button class="btn ghost" data-act="download">Save file to this phone</button>
+${w.sent?`<div class="ok" role="status"><b>Sent ${new Date(w.sent).toLocaleString()}.</b> File: ${esc(fileName(w))}</div>`:''}
+<div class="howto"><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#E3CB98">THEN, ON YOUR COMPUTER</span><ol><li>Open CMA Studio and click <b>New CMA</b>.</li><li>On the <b>This CMA</b> tab, click <b>Import walkthrough</b> and choose the file.</li><li>The address, town records, details, rooms, features, updates and cover photo fill in. Then import your MLS download.</li></ol></div>
+<button class="del" data-act="delete">Delete this walkthrough</button></main>`}
+function roomNames(w){let tot={},seen={};w.rooms.forEach(r=>tot[r.type]=(tot[r.type]||0)+1);return w.rooms.map(r=>{seen[r.type]=(seen[r.type]||0)+1;return tot[r.type]>1?r.type+' '+seen[r.type]:r.type})}
+function fileName(w){return ((w.address.street||'walkthrough')+(w.address.unit?'-Unit-'+w.address.unit:'')).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-walkthrough.txt'}
+
+// ---------- events ----------
+function bind(){
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{collect();if(b.dataset.go==='account'){subMsg='';subRet=view.screen==='account'?'home':view.screen}go(b.dataset.go)});
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{W=loadAll().find(x=>x.id===b.dataset.open);lookupMatches=[];lookupMsg='';go(W.gis||W.address.street?'walk':'lookup',W.id)});
+ document.querySelectorAll('[data-addr]').forEach(i=>i.oninput=()=>{W.address[i.dataset.addr]=i.value.trim();saveW()});
+ document.querySelectorAll('[data-gis]').forEach(i=>i.onchange=()=>{W.gis[i.dataset.gis]=i.value.trim();saveW()});
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pickParcel(lookupMatches[+b.dataset.pick]));
+ document.querySelectorAll('[data-cnt]').forEach(b=>b.onclick=()=>{let k=b.dataset.cnt;W.counts[k]=Math.max(0,W.counts[k]+ +b.dataset.d);saveW();render()});
+ document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{W.rooms.push({type:b.dataset.room,attrs:[]});saveW();render();toast(b.dataset.room+' added below')});
+ document.querySelectorAll('[data-rmroom]').forEach(b=>b.onclick=()=>{W.rooms.splice(+b.dataset.rmroom,1);saveW();render()});
+ document.querySelectorAll('[data-attr]').forEach(b=>b.onclick=()=>{let r=W.rooms[+b.dataset.attr],v=b.dataset.v;r.attrs=r.attrs.includes(v)?r.attrs.filter(x=>x!==v):[...r.attrs,v];saveW();keepScroll(render)});
+ document.querySelectorAll('[data-feat]').forEach(b=>b.onclick=()=>{let v=b.dataset.feat;W.features=W.features.includes(v)?W.features.filter(x=>x!==v):[...W.features,v];saveW();keepScroll(render)});
+ document.querySelectorAll('[data-rmcustom]').forEach(b=>b.onclick=()=>{W.customFeatures.splice(+b.dataset.rmcustom,1);saveW();keepScroll(render)});
+ document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{let k=b.dataset.sys,v=b.dataset.v,multi=SYSTEMS.find(x=>x[0]===k)[3],cur=sysList(W.systems[k]);
+  if(!multi)cur=cur.includes(v)?[]:[v];else if(cur.includes(v))cur=cur.filter(x=>x!==v);else cur=v==='None'?['None']:[...cur.filter(x=>x!=='None'),v];
+  W.systems[k]=cur.join(', ');saveW();keepScroll(render)});
+ document.querySelectorAll('[data-addsys]').forEach(b=>b.onclick=()=>{let k=b.dataset.addsys,v=(prompt('Add your own '+SYSTEMS.find(x=>x[0]===k)[1].toLowerCase()+' type')||'').trim().replace(/,/g,' ');if(!v)return;let cur=sysList(W.systems[k]).filter(x=>x!=='None');if(!cur.includes(v))cur.push(v);W.systems[k]=cur.join(', ');saveW();keepScroll(render)});
+ document.querySelectorAll('[data-addattr]').forEach(b=>b.onclick=()=>{let r=W.rooms[+b.dataset.addattr],v=(prompt('Add a detail for this room (e.g. wet bar, beadboard)')||'').trim().replace(/,/g,' ');if(!v)return;if(!r.attrs.includes(v))r.attrs.push(v);saveW();keepScroll(render)});
+ document.querySelectorAll('[data-cond]').forEach(b=>b.onclick=()=>{W.condition=W.condition===b.dataset.cond?'':b.dataset.cond;saveW();keepScroll(render)});
+ document.querySelectorAll('[data-rmupd]').forEach(b=>b.onclick=()=>{collect();W.updates.splice(+b.dataset.rmupd,1);saveW();keepScroll(render)});
+ document.querySelectorAll('[data-rmphoto]').forEach(b=>b.onclick=async()=>{collect();let k=W.roomPhotos.splice(+b.dataset.rmphoto,1)[0];await delPhoto(k);saveW();keepScroll(render)});
+ let n=$('#notes');if(n)n.oninput=()=>{W.notes=n.value;saveW()};
+ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b));
+}
+function keepScroll(f){let y=window.scrollY;f();window.scrollTo(0,y)}
+function collect(){let n=$('#notes');if(n&&W)W.notes=n.value;if(W)saveW()}
+async function act(a,b){
+ if(a==='new'){W=blank();saveW();lookupMatches=[];lookupMsg='';go('lookup',W.id)}
+ else if(a==='lookup'){if(await subGate())doLookup()}
+ else if(a==='subcheck'){let v=($('#subEmail').value||'').trim().toLowerCase();if(v&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v)){subMsg='That doesn\'t look like an email address.';return render()}lsSet('cma-walk-sub-email',v);lsSet('cma-walk-sub-ok','');subMsg='Checking…';render();let r=await subCheck();subMsg=r.msg||'✓ Saved.';render();if(r.ok&&subRet!=='account'&&W){toast(r.msg||'Saved');setTimeout(()=>go(subRet),900)}}
+ else if(a==='addcustom'){let v=(prompt('Add a whole-house or exterior feature')||'').trim();if(v){W.customFeatures.push(v);saveW();keepScroll(render)}}
+ else if(a==='addupd'){let t=$('#nu').value.trim(),y=$('#ny').value.trim();if(!t){$('#nu').focus();return}collect();W.updates.push({text:t,year:y});saveW();keepScroll(render);$('#nu').focus()}
+ else if(a==='mic')dictate(b);
+ else if(a==='cover-cam'||a==='cover-lib'||a==='room-cam'||a==='room-lib'){collect();pickPhoto(a.startsWith('cover')?'cover':'room',a.endsWith('cam'))}
+ else if(a==='share'){if(await subGate())shareFile(true)}
+ else if(a==='download'){if(await subGate())shareFile(false)}
+ else if(a==='delete'){if(confirm('Delete this walkthrough and its photos from this phone?')){await delPhoto(W.id+':cover');for(let k of W.roomPhotos)await delPhoto(k);saveAll(loadAll().filter(x=>x.id!==W.id));W=null;go('home',null)}}
+}
+// ---------- lookup ----------
+// Timed fetch that also works on phones without AbortSignal.timeout.
+function fetchT(url,ms){let c=typeof AbortController==='function'?new AbortController():null,t=c?setTimeout(()=>c.abort(),ms):0;return fetch(url,c?{signal:c.signal,cache:'no-store'}:{cache:'no-store'}).finally(()=>clearTimeout(t))}
+async function getJSON(url,ms,tries=2){let last;for(let i=0;i<tries;i++){try{let r=await fetchT(url,ms);if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j&&j.error)throw Error(j.error.message||'Service error');return j}catch(e){last=e;if(i<tries-1)await new Promise(z=>setTimeout(z,1500))}}throw last}
+const normAddr=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\b(STREET|ST)\b/g,'ST').replace(/\b(ROAD|RD)\b/g,'RD').replace(/\b(AVENUE|AVE)\b/g,'AVE').replace(/\b(DRIVE|DR)\b/g,'DR').replace(/\b(LANE|LN)\b/g,'LN').replace(/\b(COURT|CT)\b/g,'CT').replace(/\b(CIRCLE|CIR)\b/g,'CIR').replace(/\b(TERRACE|TER)\b/g,'TER').replace(/\b(PLACE|PL)\b/g,'PL').replace(/\s+/g,' ').trim();
+async function doLookup(){
+ let a=W.address,m=a.street.match(/^(\d+[A-Za-z]?)\s+(.+)$/);lookupMatches=[];
+ if(!m||!a.town){lookupMsg='Enter a numbered street address and the town first.';return render()}
+ lookupMsg='Searching town records…';render();
+ try{let q=s=>s.replace(/'/g,"''");let where=`UPPER(CITY) = '${q(a.town.toUpperCase())}' AND ADDR_NUM LIKE '${q(m[1])}%'`;
+  let p=new URLSearchParams({f:'json',where,outFields:'*',returnGeometry:'false',resultRecordCount:'200'});
+  let j=await getJSON(GIS_API+'?'+p,20000);
+  let target=normAddr(a.street),street=normAddr(m[2]);
+  let list=(j.features||[]).map(f=>f.attributes||{}).map(x=>({x,s:Math.max(0,...[x.SITE_ADDR,`${x.ADDR_NUM||''} ${x.FULL_STR||''}`].map(v=>{let n=normAddr(v);return n===target?100:n.startsWith(target)?80:n.includes(street)?50:0}))})).filter(o=>o.s>=50).sort((p,q)=>q.s-p.s).slice(0,12).map(o=>o.x);
+  if(!list.length){lookupMsg='No matching parcel found. Check the spelling, or skip the lookup and fill things in by hand.';return render()}
+  if(list.length===1)return pickParcel(list[0]);
+  lookupMatches=list;lookupMsg=list.length+' possible records. Tap the right one (condos and multiple parcels can differ).';render()
+ }catch(e){lookupMsg=navigator.onLine===false?'You\'re offline. Try the lookup again when you have a signal.':'Town records didn\'t answer. Tap Look up again in a minute, or fill things in by hand. (Details: '+String(e&&(e.name==='AbortError'?'timed out':e.message)||e).slice(0,80)+')';render()}
+}
+async function pickParcel(x){
+ let lot='',v=Number(x.LOT_SIZE),u=String(x.LOT_UNITS||'').trim().toUpperCase();
+ if(v>0&&!/^102/.test(String(x.USE_CODE||''))){let ac=u==='A'?v:u==='S'?v/43560:(v<100?v:v/43560);lot=String(+ac.toFixed(2))}
+ let st=String(x.STYLE||'').trim(),style=/^\d+$/.test(st)?'':(STYLE_CODES[st.toUpperCase()]||(st.length>3?st.charAt(0)+st.slice(1).toLowerCase():''));
+ W.gis={value:Number(x.TOTAL_VAL)||'',fy:String(x.FY||''),parcelId:String(x.PROP_ID||x.MAP_PAR_ID||''),siteAddr:x.SITE_ADDR||'',sqft:Number(x.RES_AREA)>0?String(x.RES_AREA):'',year:Number(x.YEAR_BUILT)>0?String(x.YEAR_BUILT):'',lot,style,useCode:String(x.USE_CODE||''),tax:'',rate:'',rateFY:''};
+ lookupMatches=[];lookupMsg='Found it. Checking the town tax rate…';saveW();render();
+ try{let d=await getJSON(RATE_FEED,15000);let town=W.address.town.trim().toLowerCase();
+  let al=d.town_name_aliases||{};let name=Object.keys(d.municipalities||{}).find(k=>k.toLowerCase()===town)||Object.entries(al).find(([k])=>k.toLowerCase()===town)?.[1];
+  let rates=name&&d.municipalities[name]?d.municipalities[name].residential_rates||{}:{};
+  let fy=W.gis.fy,rate=Number(rates[fy])>0?rates[fy]:null,rfy=fy;
+  if(!rate){let ys=Object.keys(rates).filter(y=>Number(rates[y])>0).sort();if(ys.length){rfy=ys[ys.length-1];rate=rates[rfy]}}
+  if(rate&&W.gis.value){W.gis.rate=String(rate);W.gis.rateFY=rfy;W.gis.tax=String(Math.round(W.gis.value*rate/1000))}
+  lookupMsg=rate?'':'Town records found. No tax rate on file for this town.';
+ }catch(e){lookupMsg='Town records found. Tax rate unavailable right now.'}
+ saveW();render()
+}
+// ---------- photos ----------
+let photoTarget=null;
+function pickPhoto(kind,cam){photoTarget=kind;let i=cam?$('#camIn'):$('#libIn');i.value='';i.click()}
+['#camIn','#libIn'].forEach(s=>$(s).onchange=async e=>{let f=e.target.files[0];if(!f||!W)return;try{
+ if(photoTarget==='cover'){await putPhoto(W.id+':cover',await shrink(f,1600,.85));W.hasCover=true}
+ else{let k=W.id+':room:'+uid();await putPhoto(k,await shrink(f,1400,.8));W.roomPhotos.push(k)}
+ saveW();keepScroll(render)}catch(err){toast(err.message)}});
+async function loadPhotos(){let c=$('#coverImg');if(c)c.src=await getPhoto(W.id+':cover');document.querySelectorAll('[data-rp]').forEach(async im=>im.src=await getPhoto(im.dataset.rp))}
+// ---------- dictation ----------
+function dictate(b){let SR=window.SpeechRecognition||window.webkitSpeechRecognition,n=$('#notes');
+ if(!SR){n.focus();toast('Tap the microphone on your keyboard to dictate.');return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;b.classList.add('on');
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){n.value=(n.value?n.value.replace(/\s*$/,' '):'')+e.results[i][0].transcript.trim();W.notes=n.value;saveW()}};
+ rec.onend=()=>{rec=null;b.classList.remove('on')};rec.onerror=()=>{toast('Dictation stopped. You can also use the keyboard microphone.')};
+ try{rec.start();toast('Listening… tap the mic again to stop.')}catch(e){rec=null;b.classList.remove('on')}}
+// ---------- export ----------
+async function buildFile(){collect();let w=JSON.parse(JSON.stringify(W));let cover=w.hasCover?await getPhoto(w.id+':cover'):'';
+ let out={app:'cma-studio-walkthrough',version:1,appVersion:VERSION,exported:new Date().toISOString(),address:w.address,gis:w.gis,counts:w.counts,
+  rooms:roomNames(w).map((name,i)=>({type:w.rooms[i].type,name,attrs:w.rooms[i].attrs})),features:[...w.features,...w.customFeatures],systems:w.systems,condition:w.condition,
+  updates:w.updates,notes:w.notes,coverPhoto:cover};
+ return new File([JSON.stringify(out)],fileName(w),{type:'text/plain'})}
+async function shareFile(viaShare){let f=await buildFile();
+ if(viaShare&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})/* file only: AirDrop on iPhone fails when a title or text rides along */;markSent();return}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){toast('Tap Share again.');return}}}
+ let url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);markSent();
+ if(viaShare)toast('Sharing isn\'t available here, so the file was saved instead.')}
+function markSent(){W.sent=new Date().toISOString();saveW();keepScroll(render)}
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
