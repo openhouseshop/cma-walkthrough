@@ -28,7 +28,7 @@ main{padding:18px 18px calc(env(safe-area-inset-bottom) + 28px);max-width:560px;
 h2{margin:0;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--goldtext);text-transform:uppercase}
 section{display:flex;flex-direction:column;gap:10px}
 label.lbl{font-size:14px;font-weight:600}
-input[type=text],input[type=number],input:not([type]),textarea{width:100%;min-height:48px;border:1px solid var(--field);border-radius:10px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:var(--navy)}
+input[type=text],input[type=number],input[type=email],input:not([type]),textarea{width:100%;min-height:48px;border:1px solid var(--field);border-radius:10px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:var(--navy)}
 textarea{padding:12px 14px;min-height:120px;resize:vertical;line-height:1.5}
 .btn{min-height:52px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:600 16px inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;padding:0 16px;text-decoration:none}
 .btn.gold{background:var(--gold);color:var(--navy);font-weight:700}
@@ -107,7 +107,7 @@ textarea{padding:12px 14px;min-height:120px;resize:vertical;line-height:1.5}
 'use strict';
 const GIS_API='https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer/0/query';
 const RATE_FEED='https://openhouseshop.github.io/ma-property-tax-rates/ma-tax-rates.json';
-const VERSION='1.1';
+const VERSION='1.3';
 const ROOM_ATTRS={
  'Kitchen':['Quartz counters','Granite counters','Island','Stainless appliances','Gas cooking','Pantry','Updated','Hardwood floors'],
  'Primary bath':['Updated','Quartz','Stone','Corian','Tile shower','Soaking tub','Double vanity','Heated floors','Tile floor'],
@@ -138,7 +138,24 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>Number(n)>0?'$'+Math.round(Number(n)).toLocaleString('en-US'):'—';
 const today=()=>new Date().toISOString().slice(0,10);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let view={screen:'home',id:null},W=null,lookupMatches=[],lookupMsg='',rec=null;
+let view={screen:'home',id:null},W=null,lookupMatches=[],lookupMsg='',rec=null,subMsg='',subRet='home';
+// ---------- subscription ----------
+// Uses the same check as CMA Studio (Cloudflare Worker ?check=). While the Worker's ENFORCE
+// setting is off (beta), everyone is allowed and no email is needed.
+const SUB_CHECK='https://cma-photos.sbollinger4.workers.dev/?check=',DAY=864e5;
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const subEmail=()=>lsGet('cma-walk-sub-email');
+async function subCheck(){let email=subEmail();
+ try{let d=await getJSON(SUB_CHECK+encodeURIComponent(email||'check@example.com'),12000,1);
+  if(d.active===true||d.enforced!==true){lsSet('cma-walk-sub-ok',String(Date.now()));return{ok:true,msg:d.active===true?'✓ Subscription active':'Not required during the beta.'}}
+  lsSet('cma-walk-sub-ok','');return{ok:false,msg:email?'That email doesn\'t have an active CMA Studio subscription. Check the spelling, or use the email you subscribed with.':'The Walkthrough app is included with your CMA Studio subscription. Enter the email you subscribed with.'}}
+ catch(e){let last=+lsGet('cma-walk-sub-ok')||0;if(last&&Date.now()-last<30*DAY)return{ok:true,msg:''};return{ok:false,msg:'Couldn\'t check your subscription right now. Try again when you have a signal.'}}}
+// Check quietly in the background when the Lookup or Send screen opens, so the
+// Share button doesn't have to wait for the network (iPhone sharing must follow the tap quickly).
+let subBusy=false;function subRefresh(){let last=+lsGet('cma-walk-sub-ok')||0;if(subBusy||(last&&Date.now()-last<DAY))return;subBusy=true;subCheck().finally(()=>subBusy=false)}
+// Before a lookup or sending: quick pass if checked within the last day, otherwise check now.
+async function subGate(){let last=+lsGet('cma-walk-sub-ok')||0;if(last&&Date.now()-last<DAY)return true;
+ let r=await subCheck();if(r.ok)return true;subMsg=r.msg;subRet=view.screen;collect();go('account');return false}
 
 // ---------- storage ----------
 const LS='cmaWalk.list.v1';
@@ -165,11 +182,19 @@ function head(step,title,pct,backTo){return `<header><div class="row">${backTo?b
 function addrLine(w){let a=w.address;return [a.street+(a.unit?', Unit '+a.unit:''),a.town].filter(Boolean).join(', ')||'New walkthrough'}
 
 // ---------- screens ----------
-function render(){let s=view.screen;if(s!=='home'&&!W)s='home';const f={home:Home,lookup:Lookup,walk:Walk,extras:Extras,send:Send}[s]||Home;$('#app').innerHTML=f();bind();if(s==='extras'||s==='send')loadPhotos()}
+function Account(){let e=subEmail();return head('','Your subscription',null,W?subRet:'home')+`<main><section>
+<p class="hint" style="margin:0">The Walkthrough app (town records lookup and sending to CMA Studio) is included with your CMA Studio subscription.</p>
+<label class="lbl" for="subEmail">Subscription email</label><input id="subEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(e)}">
+<button class="btn" data-act="subcheck">Check my subscription</button>
+${subMsg?`<p class="hint" role="status" style="margin:0;color:${subMsg.startsWith('✓')||subMsg.startsWith('Not required')?'#18733b':'#b42318'}">${esc(subMsg)}</p>`:''}
+<p class="hint" style="margin:0">Only your email is checked. Your walkthroughs stay on this phone.</p></section></main>`}
+
+function render(){let s=view.screen;if(s!=='home'&&s!=='account'&&!W)s='home';const f={home:Home,lookup:Lookup,walk:Walk,extras:Extras,send:Send,account:Account}[s]||Home;$('#app').innerHTML=f();bind();if(s==='extras'||s==='send')loadPhotos();if(s==='send'||s==='lookup')subRefresh()}
 function Home(){let a=loadAll();return `<header><div class="row"><img src="logo.png" alt="The Open House Shop" style="height:46px"><span class="step" style="color:#E3CB98;font-weight:600;letter-spacing:1.5px">WALKTHROUGH</span></div><h1>Listing visits</h1><p>Capture the property on your phone, then open it in CMA Studio.</p></header>
 <main><button class="btn gold" data-act="new">Start a new walkthrough ${arrow('#1F2E45')}</button>
 ${a.length?`<section><h2>Your walkthroughs</h2><div class="card">${a.map(w=>`<button class="list-item" data-open="${w.id}"><span><b>${esc(addrLine(w))}</b><small>${w.sent?'Sent '+new Date(w.sent).toLocaleDateString():'Draft'} · ${new Date(w.updated||w.created).toLocaleDateString()}</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A5C2B" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</div></section>`:`<p class="hint">Your walkthroughs are saved on this phone only. Nothing is uploaded.</p>`}
 <p class="hint">Add this app to your home screen: on iPhone tap Share → Add to Home Screen; on Android tap ⋮ → Install app.</p>
+<button class="list-item" data-go="account" style="background:none;border:0;padding:4px 0"><span><small>Subscription email</small><b style="font-size:14px">${esc(subEmail()||'Not set')}</b></span><span class="hint" style="font-size:13px">Change</span></button>
 <p class="hint" style="font-size:12px">CMA Studio Walkthrough ${VERSION} · The Open House Shop</p></main>`}
 function Lookup(){let w=W,a=w.address,g=w.gis;return head('Step 1 of 4','Before the visit',25,'home')+`<main>
 <section><label class="lbl" for="street">Property address</label><input id="street" autocomplete="off" placeholder="e.g. 22 Main Street" value="${esc(a.street)}" data-addr="street">
@@ -222,7 +247,7 @@ function fileName(w){return ((w.address.street||'walkthrough')+(w.address.unit?'
 
 // ---------- events ----------
 function bind(){
- document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{collect();go(b.dataset.go)});
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{collect();if(b.dataset.go==='account'){subMsg='';subRet=view.screen==='account'?'home':view.screen}go(b.dataset.go)});
  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{W=loadAll().find(x=>x.id===b.dataset.open);lookupMatches=[];lookupMsg='';go(W.gis||W.address.street?'walk':'lookup',W.id)});
  document.querySelectorAll('[data-addr]').forEach(i=>i.oninput=()=>{W.address[i.dataset.addr]=i.value.trim();saveW()});
  document.querySelectorAll('[data-gis]').forEach(i=>i.onchange=()=>{W.gis[i.dataset.gis]=i.value.trim();saveW()});
@@ -248,29 +273,33 @@ function keepScroll(f){let y=window.scrollY;f();window.scrollTo(0,y)}
 function collect(){let n=$('#notes');if(n&&W)W.notes=n.value;if(W)saveW()}
 async function act(a,b){
  if(a==='new'){W=blank();saveW();lookupMatches=[];lookupMsg='';go('lookup',W.id)}
- else if(a==='lookup')doLookup();
+ else if(a==='lookup'){if(await subGate())doLookup()}
+ else if(a==='subcheck'){let v=($('#subEmail').value||'').trim().toLowerCase();if(v&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v)){subMsg='That doesn\'t look like an email address.';return render()}lsSet('cma-walk-sub-email',v);lsSet('cma-walk-sub-ok','');subMsg='Checking…';render();let r=await subCheck();subMsg=r.msg||'✓ Saved.';render();if(r.ok&&subRet!=='account'&&W){toast(r.msg||'Saved');setTimeout(()=>go(subRet),900)}}
  else if(a==='addcustom'){let v=(prompt('Add a whole-house or exterior feature')||'').trim();if(v){W.customFeatures.push(v);saveW();keepScroll(render)}}
  else if(a==='addupd'){let t=$('#nu').value.trim(),y=$('#ny').value.trim();if(!t){$('#nu').focus();return}collect();W.updates.push({text:t,year:y});saveW();keepScroll(render);$('#nu').focus()}
  else if(a==='mic')dictate(b);
  else if(a==='cover-cam'||a==='cover-lib'||a==='room-cam'||a==='room-lib'){collect();pickPhoto(a.startsWith('cover')?'cover':'room',a.endsWith('cam'))}
- else if(a==='share')shareFile(true);
- else if(a==='download')shareFile(false);
+ else if(a==='share'){if(await subGate())shareFile(true)}
+ else if(a==='download'){if(await subGate())shareFile(false)}
  else if(a==='delete'){if(confirm('Delete this walkthrough and its photos from this phone?')){await delPhoto(W.id+':cover');for(let k of W.roomPhotos)await delPhoto(k);saveAll(loadAll().filter(x=>x.id!==W.id));W=null;go('home',null)}}
 }
 // ---------- lookup ----------
 // Timed fetch that also works on phones without AbortSignal.timeout.
 function fetchT(url,ms){let c=typeof AbortController==='function'?new AbortController():null,t=c?setTimeout(()=>c.abort(),ms):0;return fetch(url,c?{signal:c.signal,cache:'no-store'}:{cache:'no-store'}).finally(()=>clearTimeout(t))}
 async function getJSON(url,ms,tries=2){let last;for(let i=0;i<tries;i++){try{let r=await fetchT(url,ms);if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j&&j.error)throw Error(j.error.message||'Service error');return j}catch(e){last=e;if(i<tries-1)await new Promise(z=>setTimeout(z,1500))}}throw last}
-const normAddr=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\b(STREET|ST)\b/g,'ST').replace(/\b(ROAD|RD)\b/g,'RD').replace(/\b(AVENUE|AVE)\b/g,'AVE').replace(/\b(DRIVE|DR)\b/g,'DR').replace(/\b(LANE|LN)\b/g,'LN').replace(/\b(COURT|CT)\b/g,'CT').replace(/\b(CIRCLE|CIR)\b/g,'CIR').replace(/\b(TERRACE|TER)\b/g,'TER').replace(/\b(PLACE|PL)\b/g,'PL').replace(/\s+/g,' ').trim();
+const normAddr=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\b(STREET|ST)\b/g,'ST').replace(/\b(ROAD|RD)\b/g,'RD').replace(/\b(AVENUE|AVE)\b/g,'AVE').replace(/\b(DRIVE|DR)\b/g,'DR').replace(/\b(LANE|LN)\b/g,'LN').replace(/\b(COURT|CT)\b/g,'CT').replace(/\b(CIRCLE|CIR)\b/g,'CIR').replace(/\b(TERRACE|TER)\b/g,'TER').replace(/\b(PLACE|PL)\b/g,'PL').replace(/\b(BOULEVARD|BLVD)\b/g,'BLVD').replace(/\b(HIGHWAY|HWY)\b/g,'HWY').replace(/\b(PARKWAY|PKWY)\b/g,'PKWY').replace(/\b(PATH|PTH)\b/g,'PATH').replace(/\b(NORTH|N)\b/g,'N').replace(/\b(SOUTH|S)\b/g,'S').replace(/\b(EAST|E)\b/g,'E').replace(/\b(WEST|W)\b/g,'W').replace(/\s+/g,' ').trim();
 async function doLookup(){
  let a=W.address,m=a.street.match(/^(\d+[A-Za-z]?)\s+(.+)$/);lookupMatches=[];
  if(!m||!a.town){lookupMsg='Enter a numbered street address and the town first.';return render()}
  lookupMsg='Searching town records…';render();
- try{let q=s=>s.replace(/'/g,"''");let where=`UPPER(CITY) = '${q(a.town.toUpperCase())}' AND ADDR_NUM LIKE '${q(m[1])}%'`;
-  let p=new URLSearchParams({f:'json',where,outFields:'*',returnGeometry:'false',resultRecordCount:'200'});
-  let j=await getJSON(GIS_API+'?'+p,20000);
-  let target=normAddr(a.street),street=normAddr(m[2]);
-  let list=(j.features||[]).map(f=>f.attributes||{}).map(x=>({x,s:Math.max(0,...[x.SITE_ADDR,`${x.ADDR_NUM||''} ${x.FULL_STR||''}`].map(v=>{let n=normAddr(v);return n===target?100:n.startsWith(target)?80:n.includes(street)?50:0}))})).filter(o=>o.s>=50).sort((p,q)=>q.s-p.s).slice(0,12).map(o=>o.x);
+ try{let q=s=>s.replace(/'/g,"''");
+  // 1.3: search by town + house number + first word of the street (fast); then 22A/22-24 on that street; then every parcel with that number in town.
+  let target=normAddr(a.street),street=normAddr(m[2]),num=q(m[1]),sw=q(street.split(' ')[0]||''),city=`CITY = '${q(a.town.trim().toUpperCase())}'`;
+  let score=feats=>(feats||[]).map(f=>f.attributes||{}).map(x=>({x,s:Math.max(0,...[x.SITE_ADDR,`${x.ADDR_NUM||''} ${x.FULL_STR||''}`].map(v=>{let n=normAddr(v);return n===target?100:n.startsWith(target)?80:n.includes(street)?50:0}))})).filter(o=>o.s>=50).sort((p,q)=>q.s-p.s).slice(0,12).map(o=>o.x);
+  let steps=[[`${city} AND ADDR_NUM = '${num}' AND FULL_STR LIKE '${sw}%'`,50],[`${city} AND ADDR_NUM LIKE '${num}%' AND FULL_STR LIKE '${sw}%'`,200],[`${city} AND ADDR_NUM = '${num}'`,1000]];
+  let list=[],lastErr=null,ok=false;
+  for(let [where,count] of steps){if(!sw&&count!==1000)continue;try{let p=new URLSearchParams({f:'json',where,outFields:'*',returnGeometry:'false',resultRecordCount:String(count)});let j=await getJSON(GIS_API+'?'+p,12000);ok=true;list=score(j.features)}catch(e){lastErr=e}if(list.length)break;lookupMsg='Still looking…';render()}
+  if(!list.length&&!ok)throw lastErr;
   if(!list.length){lookupMsg='No matching parcel found. Check the spelling, or skip the lookup and fill things in by hand.';return render()}
   if(list.length===1)return pickParcel(list[0]);
   lookupMatches=list;lookupMsg=list.length+' possible records. Tap the right one (condos and multiple parcels can differ).';render()
@@ -315,7 +344,7 @@ async function buildFile(){collect();let w=JSON.parse(JSON.stringify(W));let cov
   updates:w.updates,notes:w.notes,coverPhoto:cover};
  return new File([JSON.stringify(out)],fileName(w),{type:'text/plain'})}
 async function shareFile(viaShare){let f=await buildFile();
- if(viaShare&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})/* file only: AirDrop on iPhone fails when a title or text rides along */;markSent();return}catch(e){if(e.name==='AbortError')return}}
+ if(viaShare&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})/* file only: AirDrop on iPhone fails when a title or text rides along */;markSent();return}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){toast('Tap Share again.');return}}}
  let url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);markSent();
  if(viaShare)toast('Sharing isn\'t available here, so the file was saved instead.')}
 function markSent(){W.sent=new Date().toISOString();saveW();keepScroll(render)}
