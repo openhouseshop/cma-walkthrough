@@ -1,7 +1,7 @@
 {
-  "name": "CMA Studio Walkthrough",
+  "name": "PriceDeck Walkthrough",
   "short_name": "Walkthrough",
-  "description": "Capture a listing visit on your phone and open it in CMA Studio.",
+  "description": "Capture a listing visit on your phone and open it in PriceDeck.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

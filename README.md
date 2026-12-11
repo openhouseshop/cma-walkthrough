@@ -1,6 +1,6 @@
-# CMA Studio Walkthrough (phone app)
+# PriceDeck Walkthrough (phone app)
 
-A web app agents add to their phone's home screen. It looks up a Massachusetts property in MassGIS, records a room-by-room listing walkthrough, and shares a walkthrough file that CMA Studio (64A-12 or later) imports with **This CMA → Import walkthrough**.
+A web app agents add to their phone's home screen. It looks up a Massachusetts property in MassGIS, records a room-by-room listing walkthrough, and shares a walkthrough file that PriceDeck (64A-12 or later) imports with **This CMA → Import walkthrough**.
 
 Files: index.html (the app), manifest.webmanifest and sw.js (install + offline), icon-192.png, icon-512.png, apple-touch-icon.png, logo.png.
 
