@@ -1,7 +1,7 @@
 // PriceDeck Walkthrough: keeps the app working with a weak signal.
 // Bump CACHE when any app file changes so phones pick up the new version.
-const CACHE = 'cma-walk-1.10';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'logo.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'cma-walk-1.11';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'pricedeck-logo.png', 'pricedeck-icon-192.png', 'pricedeck-icon-512.png', 'pricedeck-icon-maskable-512.png', 'pricedeck-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
